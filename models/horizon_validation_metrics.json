@@ -1,0 +1,35 @@
+[
+  {
+    "horizon_days": 7,
+    "training_rows": 850000,
+    "validation_rows": 42000,
+    "model_mae_total_units": 17.929240327730348,
+    "model_rmse_total_units": 23.510530164117423,
+    "baseline_mae_total_units": 41.96001785714286,
+    "baseline_rmse_total_units": 59.723575859059686,
+    "weekly_seasonal_mae_total_units": 40.47090476190476,
+    "weekly_seasonal_rmse_total_units": 57.73390950340726
+  },
+  {
+    "horizon_days": 15,
+    "training_rows": 846000,
+    "validation_rows": 38000,
+    "model_mae_total_units": 29.65664883213049,
+    "model_rmse_total_units": 39.42420066646071,
+    "baseline_mae_total_units": 95.67601033834586,
+    "baseline_rmse_total_units": 136.42402621141292,
+    "weekly_seasonal_mae_total_units": 93.760875,
+    "weekly_seasonal_rmse_total_units": 133.69557180179115
+  },
+  {
+    "horizon_days": 30,
+    "training_rows": 838500,
+    "validation_rows": 30500,
+    "model_mae_total_units": 49.58524533106384,
+    "model_rmse_total_units": 66.10436072646367,
+    "baseline_mae_total_units": 167.7630468384075,
+    "baseline_rmse_total_units": 250.66129752272857,
+    "weekly_seasonal_mae_total_units": 168.55683606557378,
+    "weekly_seasonal_rmse_total_units": 252.13302742895823
+  }
+]

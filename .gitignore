@@ -1,0 +1,21 @@
+# Python environment and cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Uploaded data and generated outputs
+data/raw/*.csv
+data/processed/
+
+# Ignore model artifacts except the compressed app model and its evaluation metrics
+models/
+!models/
+models/*
+!models/direct_horizon_models_compressed.joblib
+!models/horizon_validation_metrics.json
