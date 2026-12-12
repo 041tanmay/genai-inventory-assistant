@@ -30,6 +30,148 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown(
+    """
+    <style>
+    /* Page background and content width */
+    .stApp {
+        background:
+            radial-gradient(ellipse at 10% 0%, rgba(31, 111, 235, 0.14), transparent 35%),
+            #0b1020;
+        color: #e8eef8;
+    }
+
+    .block-container {
+        max-width: 1480px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    /* Main title */
+    h1 {
+        color: #f5f8ff;
+        letter-spacing: -0.04em;
+        font-weight: 750;
+    }
+
+    /* Headings */
+    h2, h3 {
+        color: #eaf1ff;
+        letter-spacing: -0.02em;
+    }
+
+    /* Sidebar */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #111a2b 0%, #101522 100%);
+        border-right: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3 {
+        color: #dbeafe;
+    }
+
+    /* KPI metric cards */
+    div[data-testid="stMetric"] {
+        background: linear-gradient(145deg, #18243a, #131c2c);
+        border: 1px solid rgba(96, 165, 250, 0.24);
+        border-radius: 16px;
+        padding: 18px 20px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    div[data-testid="stMetricLabel"] {
+        color: #a9bddb;
+        font-weight: 600;
+    }
+
+    div[data-testid="stMetricValue"] {
+        color: #f8fbff;
+        font-weight: 750;
+    }
+
+    /* Tabs */
+    button[data-baseweb="tab"] {
+        color: #aebbd0;
+        font-weight: 600;
+    }
+
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #67e8f9;
+    }
+
+    div[data-baseweb="tab-highlight"] {
+        background-color: #22d3ee;
+    }
+
+    /* Buttons */
+    .stButton > button,
+    .stDownloadButton > button {
+        border-radius: 10px;
+        border: 1px solid rgba(103, 232, 249, 0.42);
+        background: linear-gradient(135deg, #0891b2, #2563eb);
+        color: white;
+        font-weight: 650;
+        transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .stButton > button:hover,
+    .stDownloadButton > button:hover {
+        color: white;
+        border-color: #67e8f9;
+        filter: brightness(1.12);
+        transform: translateY(-1px);
+    }
+
+    /* Inputs and select boxes */
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="select"] > div,
+    div[data-testid="stFileUploader"] section {
+        background-color: #151e2e;
+        border-color: rgba(148, 163, 184, 0.30);
+        border-radius: 10px;
+    }
+
+    /* Tables */
+    div[data-testid="stDataFrame"],
+    div[data-testid="stTable"] {
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    /* Alerts and info panels */
+    div[data-testid="stAlert"] {
+        border-radius: 12px;
+        border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    /* Chat message cards */
+    div[data-testid="stChatMessage"] {
+        background: #151e2e;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+    }
+
+    /* Mobile spacing */
+    @media (max-width: 700px) {
+        .block-container {
+            padding-left: 1rem;
+            padding-right: 1rem;
+            padding-top: 1rem;
+        }
+
+        div[data-testid="stMetric"] {
+            padding: 12px;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("📦 GenAI Inventory Assistant")
 st.caption(
     "Upload sales and inventory CSVs to generate demand forecasts "
@@ -167,15 +309,30 @@ with overview_tab:
             .rename_axis("status")
             .reset_index(name="products")
         )
-        st.plotly_chart(
-            px.pie(
-                status_counts,
-                names="status",
-                values="products",
-                hole=0.4,
-            ),
-            use_container_width=True,
+        fig = px.pie(
+            status_counts,
+            names="status",
+            values="products",
+            hole=0.4,
+            color_discrete_sequence=["#38bdf8", "#2563eb", "#fb7185", "#f59e0b"],
         )
+
+        fig.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#e8eef8"),
+            margin=dict(l=20, r=20, t=20, b=20),
+            legend=dict(title=""),
+        )
+
+        fig.update_traces(
+            textposition="inside",
+            textinfo="percent+label",
+            marker=dict(line=dict(color="#111827", width=2)),
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
 
     with right:
         st.subheader("Stock versus reorder point")
@@ -188,20 +345,29 @@ with overview_tab:
             ).head(20)
 
             if not chart_data.empty:
-                st.plotly_chart(
-                    px.bar(
-                        chart_data,
-                        x="product_id",
-                        y=["on_hand", "reorder_point"],
-                        barmode="group",
-                        labels={
-                            "product_id": "Product",
-                            "value": "Units",
-                            "variable": "Measure",
-                        },
-                    ),
-                    use_container_width=True,
+                fig = px.bar(
+                    chart_data,
+                    x="product_id",
+                    y=["on_hand", "reorder_point"],
+                    barmode="group",
+                    labels={
+                        "product_id": "Product",
+                        "value": "Units",
+                        "variable": "Measure",
+                    },
+                    color_discrete_sequence=["#22d3ee", "#f59e0b"],
                 )
+
+                fig.update_layout(
+                    template="plotly_dark",
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    font=dict(color="#e8eef8"),
+                    margin=dict(l=20, r=20, t=30, b=20),
+                    legend=dict(title=""),
+                )
+
+                st.plotly_chart(fig, use_container_width=True)
 
 with forecast_tab:
     st.subheader("Demand forecast by product")
@@ -268,17 +434,30 @@ with forecast_tab:
                 .sort_values("date")
                 .tail(120)
             )
-            st.plotly_chart(
-                px.line(
-                    history,
-                    x="date",
-                    y="sales",
-                    title="Recent recorded daily sales",
-                    labels={"date": "Date", "sales": "Units sold"},
-                ),
-                use_container_width=True,
+            fig = px.line(
+                history,
+                x="date",
+                y="sales",
+                title="Recent recorded daily sales",
+                labels={"date": "Date", "sales": "Units sold"},
             )
 
+            fig.update_layout(
+                template="plotly_dark",
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                font=dict(color="#e8eef8"),
+                margin=dict(l=20, r=20, t=55, b=20),
+                showlegend=False,
+            )
+
+            fig.update_traces(
+                line=dict(color="#22d3ee", width=3),
+                fill="tozeroy",
+                fillcolor="rgba(34, 211, 238, 0.12)",
+            )
+
+            st.plotly_chart(fig, use_container_width=True)
         st.subheader("All horizons for this product")
         st.dataframe(
             product_forecasts.sort_values("horizon_days"),
